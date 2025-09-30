@@ -2,7 +2,6 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
-
 package com.example.lab08
 
 import android.os.Bundle
@@ -50,7 +49,7 @@ class MainActivity : ComponentActivity() {
                         homeGraph(
                             onCerrarSesion = {
                                 nav.navigate(com.example.lab08.ui.login.DestinoLogin) {
-                                    popUpTo(0) // limpiar back stack
+                                    popUpTo(0)
                                 }
                             }
                         )

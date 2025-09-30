@@ -4,7 +4,6 @@
 
 package com.example.lab08.ui.locations
 
-
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -12,9 +11,14 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 
-@Serializable data object GraphLocations
-@Serializable data object DestinoLocationsList
-@Serializable data class DestinoLocationDetail(val id: Int)
+@Serializable
+data object GraphLocations
+
+@Serializable
+data object DestinoLocationsList
+
+@Serializable
+data class DestinoLocationDetail(val id: Int)
 
 fun RegistrarRutasLocations(
     builder: NavGraphBuilder,
@@ -30,7 +34,8 @@ fun RegistrarRutasLocations(
             val destino = back.toRoute<DestinoLocationDetail>()
             pantallaLocationsDetails(
                 id_location = destino.id,
-                on_back = { nav.popBackStack() }
+                on_back = { nav.popBackStack() },
+                owner = back
             )
         }
     }

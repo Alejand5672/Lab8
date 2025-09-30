@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -22,7 +21,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 
-// Tabs del BottomNavigation que son las rutas tipadas
+
 @Serializable
 data object DestinoTabCharacters
 
@@ -93,7 +92,7 @@ private fun HomeTabsNavHost(
         startDestination = DestinoTabCharacters,
         modifier = Modifier.padding(paddingValues)
     ) {
-        // Characters
+        // characters
         navigation<DestinoTabCharacters>(startDestination = com.example.lab08.ui.characters.GraphCharacters) {
             com.example.lab08.ui.characters.RegistrarRutasCharacters(
                 builder = this,
@@ -101,7 +100,7 @@ private fun HomeTabsNavHost(
             )
         }
 
-        // Locations
+        // locations
         navigation<DestinoTabLocations>(startDestination = com.example.lab08.ui.locations.GraphLocations) {
             com.example.lab08.ui.locations.RegistrarRutasLocations(
                 builder = this,
@@ -109,7 +108,7 @@ private fun HomeTabsNavHost(
             )
         }
 
-        // Profile
+        // profile
         navigation<DestinoTabProfile>(startDestination = com.example.lab08.ui.profile.DestinoProfile) {
             com.example.lab08.ui.profile.RegistrarRutasProfile(
                 builder = this,

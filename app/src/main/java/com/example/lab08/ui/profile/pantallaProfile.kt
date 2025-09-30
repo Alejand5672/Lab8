@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,7 +23,7 @@ import com.example.lab08.R
 fun pantallaProfile(
     nombre: String,
     carne: String,
-    on_cerrar_sesion: () -> Unit,      // puedes dejarlo con guion bajo si prefieres
+    on_cerrar_sesion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -46,7 +45,6 @@ fun pantallaProfile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Reemplaza por tu imagen si quieres (puede ser un drawable tuyo)
             Image(
                 painter = painterResource(id = R.drawable.fondo),
                 contentDescription = "Foto de perfil",

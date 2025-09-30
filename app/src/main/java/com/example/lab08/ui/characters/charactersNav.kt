@@ -4,7 +4,6 @@
 
 package com.example.lab08.ui.characters
 
-
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -15,7 +14,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object GraphCharacters
 
-//destinos tipados
 @Serializable
 data object DestinoCharactersList
 
@@ -36,7 +34,8 @@ fun RegistrarRutasCharacters(
             val destino = back.toRoute<DestinoCharacterDetail>()
             pantallaCharacterDetail(
                 id_personaje = destino.id,
-                on_back = { nav.popBackStack() }
+                on_back = { nav.popBackStack() },
+                owner = back
             )
         }
     }

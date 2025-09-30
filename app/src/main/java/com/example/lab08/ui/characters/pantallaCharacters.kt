@@ -4,7 +4,6 @@
 
 package com.example.lab08.ui.characters
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,25 +12,26 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.lab08.data.Character
-import com.example.lab08.data.CharacterDb
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lab08.ui.compartido.ErrorView
+import com.example.lab08.ui.compartido.LoadingView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun pantallaCharacters(
     on_click_personaje: (Int) -> Unit
 ) {
-    // carga los personajes del archivo proporcionada
-    val personajes = remember { CharacterDb().getAllCharacters() }
+    val vm: CharactersViewModel = viewModel()
+    val ui = vm.state.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {
@@ -44,15 +44,22 @@ fun pantallaCharacters(
             )
         }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(vertical = 8.dp)
-        ) {
-            items(personajes, key = { it.id }) { personaje ->
-                Item_personaje(personaje) { on_click_personaje(personaje.id) }
-                Divider()
+        when {
+            ui.isLoading -> LoadingView("Cargando personajes…", Modifier.padding(padding))
+            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener personajes. Intenta de nuevo" }, vm::retry, Modifier.padding(padding))
+            else -> {
+                val personajes = ui.data ?: emptyList()
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 8.dp)
+                ) {
+                    items(personajes, key = { it.id }) { personaje ->
+                        Item_personaje(personaje) { on_click_personaje(personaje.id) }
+                        Divider()
+                    }
+                }
             }
         }
     }
@@ -91,10 +98,7 @@ private fun Item_personaje(
         Spacer(Modifier.width(12.dp))
 
         Column(Modifier.weight(1f)) {
-            Text(
-                personaje.name,
-                style = MaterialTheme.typography.titleMedium
-            )
+            Text(personaje.name, style = MaterialTheme.typography.titleMedium)
             Text(
                 "${personaje.species} - ${personaje.status}",
                 style = MaterialTheme.typography.bodyMedium,

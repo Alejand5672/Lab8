@@ -4,7 +4,6 @@
 
 package com.example.lab08.ui.characters
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -15,20 +14,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.lab08.data.CharacterDb
+import com.example.lab08.ui.compartido.ErrorView
+import com.example.lab08.ui.compartido.LoadingView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun pantallaCharacterDetail(
     id_personaje: Int,
-    on_back: () -> Unit
+    on_back: () -> Unit,
+    owner: NavBackStackEntry
 ) {
-    val personaje = CharacterDb().getCharacterById(id_personaje)
+    val vm: CharacterDetailViewModel = viewModel(viewModelStoreOwner = owner)
+    val ui = vm.state.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {
@@ -36,11 +40,7 @@ fun pantallaCharacterDetail(
                 title = { Text("Character Detail") },
                 navigationIcon = {
                     IconButton(onClick = on_back) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowBack,
-                            contentDescription = "volver",
-                            tint = Color.White
-                        )
+                        Icon(Icons.Default.ArrowBack, contentDescription = "volver")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -50,54 +50,54 @@ fun pantallaCharacterDetail(
             )
         }
     ) { padding ->
-        personaje?.let { c ->
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (!c.image.isNullOrBlank()) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(c.image)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = c.name,
-                        modifier = Modifier.size(140.dp).clip(CircleShape)
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(140.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                    )
+        when {
+            ui.isLoading -> LoadingView("Cargando perfil…", Modifier.padding(padding))
+            ui.hasError  -> ErrorView(
+                ui.message.ifEmpty { "Error al obtener perfil. Intenta de nuevo" },
+                onRetry = vm::retry,
+                modifier = Modifier.padding(padding)
+            )
+            else -> {
+                val c = ui.data!!
+                Column(
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    if (!c.image.isNullOrBlank()) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(c.image)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = c.name,
+                            modifier = Modifier.size(140.dp).clip(CircleShape)
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(140.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                        )
+                    }
+
+                    Text(c.name, style = MaterialTheme.typography.titleLarge)
+
+                    Fila("Species", c.species)
+                    Fila("Status", c.status)
+                    Fila("Gender", c.gender)
                 }
-
-                Text(c.name, style = MaterialTheme.typography.titleLarge)
-
-                Fila_atributo("Species", c.species)
-                Fila_atributo("Status",  c.status)
-                Fila_atributo("Gender",  c.gender)
-            }
-        } ?: run {
-            Box(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Personaje no encontrado")
             }
         }
     }
 }
 
 @Composable
-private fun Fila_atributo(etiqueta: String, valor: String) {
+private fun Fila(etiqueta: String, valor: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(etiqueta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(valor, style = MaterialTheme.typography.bodyLarge)

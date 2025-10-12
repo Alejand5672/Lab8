@@ -17,8 +17,7 @@ fun RegistrarRutasProfile(
 ) {
     builder.composable<DestinoProfile> {
         pantallaProfile(
-            nombre = "Luis Alejandro Hernández Márquez",
-            carne  = "241424",
+            nombre = null,
             on_cerrar_sesion = on_cerrar_sesion
         )
     }

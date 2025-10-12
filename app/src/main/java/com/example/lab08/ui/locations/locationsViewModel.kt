@@ -4,36 +4,37 @@
 
 package com.example.lab08.ui.locations
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab08.data.Location
-import com.example.lab08.data.LocationDb
+import com.example.lab08.data.repositorios.RepositorioUbicaciones
 import com.example.lab08.ui.compartido.UiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class LocationsViewModel(
-    private val db: LocationDb = LocationDb()
-) : ViewModel() {
+class LocationsViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val _state = MutableStateFlow(UiState<List<Location>>(isLoading = true))
-    val state: StateFlow<UiState<List<Location>>> = _state
+    private val repo = RepositorioUbicaciones(app)
 
-    init { load() }
+    private val _estado = MutableStateFlow(UiState<List<Location>>(isLoading = true))
+    val estado: StateFlow<UiState<List<Location>>> = _estado
 
-    fun retry() = load()
+    init { cargar() }
+    fun reintentar() = cargar()
 
-    private fun load() {
+    private fun cargar() {
         viewModelScope.launch {
-            _state.value = UiState(isLoading = true)
-            delay(4000) // 4s lista
+            _estado.value = UiState(isLoading = true)
+            delay(4000)
             val dado = (1..10).random()
             if (dado % 2 == 0) {
-                _state.value = UiState(data = db.getAllLocations())
+                repo.sincronizarSiVacio()
+                _estado.value = UiState(data = repo.obtenerTodos())
             } else {
-                _state.value = UiState(hasError = true, message = "Error al obtener ubicaciones.Intenta de nuevo")
+                _estado.value = UiState(hasError = true, message = "Error al obtener ubicaciones.")
             }
         }
     }

@@ -11,11 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
-
-// Navigation
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-
 import com.example.lab08.ui.login.DestinoLogin
 import com.example.lab08.ui.home.DestinoHome
 import com.example.lab08.ui.login.loginGraph

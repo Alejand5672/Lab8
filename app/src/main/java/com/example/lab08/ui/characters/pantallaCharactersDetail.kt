@@ -31,8 +31,8 @@ fun pantallaCharacterDetail(
     on_back: () -> Unit,
     owner: NavBackStackEntry
 ) {
-    val vm: CharacterDetailViewModel = viewModel(viewModelStoreOwner = owner)
-    val ui = vm.state.collectAsStateWithLifecycle().value
+    val vm: CharactersDetailViewModel = viewModel(viewModelStoreOwner = owner)
+    val ui = vm.estado.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {
@@ -54,7 +54,7 @@ fun pantallaCharacterDetail(
             ui.isLoading -> LoadingView("Cargando perfil…", Modifier.padding(padding))
             ui.hasError  -> ErrorView(
                 ui.message.ifEmpty { "Error al obtener perfil. Intenta de nuevo" },
-                onRetry = vm::retry,
+                onRetry = vm::reintentar,
                 modifier = Modifier.padding(padding)
             )
             else -> {

@@ -4,60 +4,44 @@
 
 package com.example.lab08.ui.locations
 
-import android.util.Log
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.lab08.data.Location
-import com.example.lab08.data.LocationDb
+import com.example.lab08.data.repositorios.RepositorioUbicaciones
 import com.example.lab08.ui.compartido.UiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class LocationDetailViewModel(
-    private val savedStateHandle: SavedStateHandle
-) : ViewModel() {
+class LocationsDetailViewModel(
+    app: Application,
+    savedState: SavedStateHandle
+) : AndroidViewModel(app) {
 
-    private val db = LocationDb()
+    private val repo = RepositorioUbicaciones(app)
+    private val idUbicacion = savedState.toRoute<DestinoLocationDetail>().id
 
-    private val _state = MutableStateFlow(UiState<Location>(isLoading = true))
-    val state: StateFlow<UiState<Location>> = _state
+    private val _estado = MutableStateFlow(UiState<Location>(isLoading = true))
+    val estado: StateFlow<UiState<Location>> = _estado
 
-    private val id: Int by lazy {
-        savedStateHandle.get<Int>("id")
-            ?: runCatching { savedStateHandle.toRoute<DestinoLocationDetail>().id }.getOrElse {
-                Log.e("LocationVM", "No se encontró 'id'. keys=${savedStateHandle.keys()}", it)
-                -1
-            }
-    }
+    init { cargar() }
+    fun reintentar() = cargar()
 
-    init {
-        Log.d("LocationVM", "init -> keys=${savedStateHandle.keys()} id=$id")
-        load()
-    }
-
-    fun retry() = load()
-
-    private fun load() {
+    private fun cargar() {
         viewModelScope.launch {
-            if (id < 0) {
-                _state.value = UiState(
-                    isLoading = false,
-                    hasError = true,
-                    message = "ID inválido para detalle de ubicación."
-                )
-                return@launch
-            }
-            _state.value = UiState(isLoading = true)
+            _estado.value = UiState(isLoading = true)
             delay(2000)
             val dado = (1..10).random()
             if (dado % 2 == 0) {
-                _state.value = UiState(data = db.getLocationById(id))
+                val ubicacion = repo.obtenerPorId(idUbicacion)
+                if (ubicacion != null) _estado.value = UiState(data = ubicacion)
+                else _estado.value = UiState(hasError = true, message = "No existe la ubicación.")
             } else {
-                _state.value = UiState(hasError = true, message = "Error al obtener detalle de ubicación.Intenta de nuevo")
+                _estado.value = UiState(hasError = true, message = "Error al obtener detalle.")
             }
         }
     }

@@ -24,7 +24,7 @@ fun pantallaLocations(
     on_click_location: (Int) -> Unit
 ) {
     val vm: LocationsViewModel = viewModel()
-    val ui = vm.state.collectAsStateWithLifecycle().value
+    val ui = vm.estado.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {
@@ -39,7 +39,7 @@ fun pantallaLocations(
     ) { padding ->
         when {
             ui.isLoading -> LoadingView("Cargando ubicaciones…", Modifier.padding(padding))
-            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener ubicaciones. Intenta de nuevo" }, vm::retry, Modifier.padding(padding))
+            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener ubicaciones. Intenta de nuevo" }, vm::reintentar, Modifier.padding(padding))
             else -> {
                 val locations = ui.data ?: emptyList()
                 LazyColumn(

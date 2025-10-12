@@ -31,7 +31,7 @@ fun pantallaCharacters(
     on_click_personaje: (Int) -> Unit
 ) {
     val vm: CharactersViewModel = viewModel()
-    val ui = vm.state.collectAsStateWithLifecycle().value
+    val ui = vm.estado.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {
@@ -46,7 +46,7 @@ fun pantallaCharacters(
     ) { padding ->
         when {
             ui.isLoading -> LoadingView("Cargando personajes…", Modifier.padding(padding))
-            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener personajes. Intenta de nuevo" }, vm::retry, Modifier.padding(padding))
+            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener personajes. Intenta de nuevo" }, vm::reintentar, Modifier.padding(padding))
             else -> {
                 val personajes = ui.data ?: emptyList()
                 LazyColumn(

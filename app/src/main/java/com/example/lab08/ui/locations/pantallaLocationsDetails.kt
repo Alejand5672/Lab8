@@ -25,8 +25,8 @@ fun pantallaLocationsDetails(
     on_back: () -> Unit,
     owner: NavBackStackEntry
 ) {
-    val vm: LocationDetailViewModel = viewModel(viewModelStoreOwner = owner)
-    val ui = vm.state.collectAsStateWithLifecycle().value
+    val vm: LocationsDetailViewModel = viewModel(viewModelStoreOwner = owner)
+    val ui = vm.estado.collectAsStateWithLifecycle().value
 
     Scaffold(
         topBar = {
@@ -48,7 +48,7 @@ fun pantallaLocationsDetails(
             ui.isLoading -> LoadingView("Cargando detalle…", Modifier.padding(padding))
             ui.hasError  -> ErrorView(
                 ui.message.ifEmpty { "Error al obtener detalle. Intenta de nuevo" },
-                onRetry = vm::retry,
+                onRetry = vm::reintentar,
                 modifier = Modifier.padding(padding)
             )
             else -> {

@@ -4,65 +4,46 @@
 
 package com.example.lab08.ui.characters
 
-import android.util.Log
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.example.lab08.data.Character
-import com.example.lab08.data.CharacterDb
+import com.example.lab08.data.repositorios.RepositorioPersonajes
 import com.example.lab08.ui.compartido.UiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class CharacterDetailViewModel(
-    private val savedStateHandle: SavedStateHandle
-) : ViewModel() {
+class CharactersDetailViewModel(
+    app: Application,
+    savedState: SavedStateHandle
+) : AndroidViewModel(app) {
 
-    private val db = CharacterDb()
+    private val repo = RepositorioPersonajes(app)
+    private val idPersonaje = savedState.toRoute<DestinoCharacterDetail>().id
 
-    private val _state = MutableStateFlow(UiState<Character>(isLoading = true))
-    val state: StateFlow<UiState<Character>> = _state
+    private val _estado = MutableStateFlow(UiState<Character>(isLoading = true))
+    val estado: StateFlow<UiState<Character>> = _estado
 
+    init { cargar() }
 
-    private val id: Int by lazy {
-        savedStateHandle.get<Int>("id")
-            ?: runCatching { savedStateHandle.toRoute<DestinoCharacterDetail>().id }.getOrElse {
-                Log.e("CharacterVM", "No se encontró 'id'. keys=${savedStateHandle.keys()}", it)
-                -1
-            }
-    }
+    fun reintentar() = cargar()
 
-    init {
-        Log.d("CharacterVM", "init -> keys=${savedStateHandle.keys()} id=$id")
-        load()
-    }
-
-    fun retry() = load()
-
-    private fun load() {
+    private fun cargar() {
         viewModelScope.launch {
-            if (id < 0) {
-                _state.value = UiState(
-                    isLoading = false,
-                    hasError = true,
-                    message = "ID inválido para detalle de personaje."
-                )
-                return@launch
-            }
-            _state.value = UiState(isLoading = true)
+            _estado.value = UiState(isLoading = true)
             delay(2000)
             val dado = (1..10).random()
             if (dado % 2 == 0) {
-                _state.value = UiState(data = db.getCharacterById(id))
+                val personaje = repo.obtenerPorId(idPersonaje)
+                if (personaje != null) _estado.value = UiState(data = personaje)
+                else _estado.value = UiState(hasError = true, message = "No existe el personaje.")
             } else {
-                _state.value = UiState(hasError = true, message = "Error al obtener perfil. Intenta de nuevo.")
+                _estado.value = UiState(hasError = true, message = "Error al cargar perfil.")
             }
         }
     }
 }
-
-
-

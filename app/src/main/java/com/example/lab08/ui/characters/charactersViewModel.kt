@@ -4,37 +4,41 @@
 
 package com.example.lab08.ui.characters
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab08.data.Character
-import com.example.lab08.data.CharacterDb
+import com.example.lab08.data.repositorios.RepositorioPersonajes
 import com.example.lab08.ui.compartido.UiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class CharactersViewModel(
-    private val db: CharacterDb = CharacterDb()
-) : ViewModel() {
+class CharactersViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val _state = MutableStateFlow(UiState<List<Character>>(isLoading = true))
-    val state: StateFlow<UiState<List<Character>>> = _state
+    private val repo = RepositorioPersonajes(app)
 
-    init { load() }
+    private val _estado = MutableStateFlow(UiState<List<Character>>(isLoading = true))
+    val estado: StateFlow<UiState<List<Character>>> = _estado.asStateFlow()
 
-    fun retry() = load()
+    init { cargar() }
 
-    private fun load() {
+    fun reintentar() = cargar()
+
+    private fun cargar() {
         viewModelScope.launch {
-            _state.value = UiState(isLoading = true)
+            _estado.value = UiState(isLoading = true)
             delay(4000)
             val dado = (1..10).random()
             if (dado % 2 == 0) {
-                _state.value = UiState(data = db.getAllCharacters())
+                repo.sincronizarSiVacio()
+                _estado.value = UiState(data = repo.obtenerTodos())
             } else {
-                _state.value = UiState(hasError = true, message = "Error al obtener personajes. Intenta de nuevo.")
+                _estado.value = UiState(hasError = true, message = "Error al obtener personajes.")
             }
         }
     }
 }
+

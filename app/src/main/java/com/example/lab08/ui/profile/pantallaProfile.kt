@@ -8,31 +8,43 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lab08.R
+import com.example.lab08.LabApp
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun pantallaProfile(
-    nombre: String,
-    carne: String,
+    nombre: String? = null,
+    carne: String? = null,
     on_cerrar_sesion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val app = LocalContext.current.applicationContext as LabApp
+    val alcance = rememberCoroutineScope()
+
+    val nombreDataStore by app.ajustes.nombreUsuario.collectAsStateWithLifecycle(initialValue = "")
+
+    val nombreMostrado = nombre ?: nombreDataStore
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Profile") },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             )
         }
@@ -58,18 +70,28 @@ fun pantallaProfile(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Nombre:", fontWeight = FontWeight.SemiBold)
-                Text(nombre, fontSize = 18.sp)
+                Text(
+                    text = if (nombreMostrado.isBlank()) "Invitado" else nombreMostrado,
+                    fontSize = 18.sp
+                )
 
-                Spacer(Modifier.height(8.dp))
-
-                Text("Carné:", fontWeight = FontWeight.SemiBold)
-                Text(carne, fontSize = 18.sp)
+                if (carne != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Carné:", fontWeight = FontWeight.SemiBold)
+                    Text(carne, fontSize = 18.sp)
+                }
             }
 
             Spacer(Modifier.height(16.dp))
 
             Button(
-                onClick = on_cerrar_sesion,
+                onClick = {
+                    alcance.launch {
+                        app.ajustes.establecerNombre("")
+                        app.ajustes.establecerLogueado(false)
+                        on_cerrar_sesion()
+                    }
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary

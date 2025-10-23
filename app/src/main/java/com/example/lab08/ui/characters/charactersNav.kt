@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/characters/charactersNav.kt
 package com.example.lab08.ui.characters
 
 import androidx.navigation.NavGraphBuilder
@@ -25,15 +26,20 @@ fun RegistrarRutasCharacters(
     nav: NavHostController
 ) {
     builder.navigation<GraphCharacters>(startDestination = DestinoCharactersList) {
-        composable<DestinoCharactersList> {
+
+        // LISTA
+        composable<DestinoCharactersList> { back ->
             pantallaCharacters(
-                on_click_personaje = { id -> nav.navigate(DestinoCharacterDetail(id)) }
+                on_click_personaje = { id -> nav.navigate(DestinoCharacterDetail(id)) },
+                owner = back
             )
         }
+
+        // DETALLE
         composable<DestinoCharacterDetail> { back ->
-            val destino = back.toRoute<DestinoCharacterDetail>()
-            pantallaCharacterDetail(
-                id_personaje = destino.id,
+            val args = back.toRoute<DestinoCharacterDetail>()
+            pantallaCharactersDetail(
+                id_personaje = args.id,
                 on_back = { nav.popBackStack() },
                 owner = back
             )

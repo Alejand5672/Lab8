@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/characters/pantallaCharactersDetail.kt
 package com.example.lab08.ui.characters
 
 import androidx.compose.foundation.background
@@ -16,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavBackStackEntry
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.lab08.ui.compartido.ErrorView
@@ -26,12 +27,13 @@ import com.example.lab08.ui.compartido.LoadingView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun pantallaCharacterDetail(
+fun pantallaCharactersDetail(
     id_personaje: Int,
     on_back: () -> Unit,
-    owner: NavBackStackEntry
+    owner: ViewModelStoreOwner? = null
 ) {
-    val vm: CharactersDetailViewModel = viewModel(viewModelStoreOwner = owner)
+    val vm: CharactersDetailViewModel =
+        if (owner != null) viewModel(viewModelStoreOwner = owner) else viewModel()
     val ui = vm.estado.collectAsStateWithLifecycle().value
 
     Scaffold(
@@ -39,9 +41,7 @@ fun pantallaCharacterDetail(
             TopAppBar(
                 title = { Text("Character Detail") },
                 navigationIcon = {
-                    IconButton(onClick = on_back) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "volver")
-                    }
+                    IconButton(onClick = on_back) { Icon(Icons.Default.ArrowBack, null) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -52,11 +52,7 @@ fun pantallaCharacterDetail(
     ) { padding ->
         when {
             ui.isLoading -> LoadingView("Cargando perfil…", Modifier.padding(padding))
-            ui.hasError  -> ErrorView(
-                ui.message.ifEmpty { "Error al obtener perfil. Intenta de nuevo" },
-                onRetry = vm::reintentar,
-                modifier = Modifier.padding(padding)
-            )
+            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al cargar perfil." }, vm::reintentar, Modifier.padding(padding))
             else -> {
                 val c = ui.data!!
                 Column(
@@ -84,9 +80,7 @@ fun pantallaCharacterDetail(
                                 .background(MaterialTheme.colorScheme.primaryContainer)
                         )
                     }
-
                     Text(c.name, style = MaterialTheme.typography.titleLarge)
-
                     Fila("Species", c.species)
                     Fila("Status", c.status)
                     Fila("Gender", c.gender)

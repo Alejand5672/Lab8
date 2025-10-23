@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/home/homeNav.kt
 package com.example.lab08.ui.home
 
 import androidx.navigation.NavGraphBuilder

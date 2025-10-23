@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/characters/CharactersDetailViewModel.kt
 package com.example.lab08.ui.characters
 
 import android.app.Application
@@ -35,14 +36,17 @@ class CharactersDetailViewModel(
     private fun cargar() {
         viewModelScope.launch {
             _estado.value = UiState(isLoading = true)
-            delay(2000)
+            delay(2000) // ⏳ Detalle: 2s
             val dado = (1..10).random()
             if (dado % 2 == 0) {
                 val personaje = repo.obtenerPorId(idPersonaje)
-                if (personaje != null) _estado.value = UiState(data = personaje)
-                else _estado.value = UiState(hasError = true, message = "No existe el personaje.")
+                if (personaje != null) {
+                    _estado.value = UiState(data = personaje)
+                } else {
+                    _estado.value = UiState(hasError = true, message = "No existe el personaje.")
+                }
             } else {
-                _estado.value = UiState(hasError = true, message = "Error al cargar perfil.")
+                _estado.value = UiState(hasError = true, message = "Error al cargar el perfil. Intenta de nuevo.")
             }
         }
     }

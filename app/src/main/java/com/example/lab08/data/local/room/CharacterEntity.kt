@@ -14,5 +14,5 @@ data class CharacterEntity(
     val status: String,
     val species: String,
     val gender: String,
-    val image: String? = null
+    val image: String? // deja nullable para evitar problemas
 )

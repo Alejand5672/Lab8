@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/characters/pantallaCharacters.kt
 package com.example.lab08.ui.characters
 
 import androidx.compose.foundation.background
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.lab08.data.Character
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lab08.ui.compartido.ErrorView
@@ -28,9 +30,11 @@ import com.example.lab08.ui.compartido.LoadingView
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun pantallaCharacters(
-    on_click_personaje: (Int) -> Unit
+    on_click_personaje: (Int) -> Unit,
+    owner: ViewModelStoreOwner? = null
 ) {
-    val vm: CharactersViewModel = viewModel()
+    val vm: CharactersViewModel =
+        if (owner != null) viewModel(viewModelStoreOwner = owner) else viewModel()
     val ui = vm.estado.collectAsStateWithLifecycle().value
 
     Scaffold(
@@ -46,9 +50,9 @@ fun pantallaCharacters(
     ) { padding ->
         when {
             ui.isLoading -> LoadingView("Cargando personajes…", Modifier.padding(padding))
-            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener personajes. Intenta de nuevo" }, vm::reintentar, Modifier.padding(padding))
+            ui.hasError  -> ErrorView(ui.message.ifEmpty { "Error al obtener personajes. Intenta de nuevo." }, vm::reintentar, Modifier.padding(padding))
             else -> {
-                val personajes = ui.data ?: emptyList()
+                val personajes = ui.data.orEmpty()
                 LazyColumn(
                     modifier = Modifier
                         .padding(padding)

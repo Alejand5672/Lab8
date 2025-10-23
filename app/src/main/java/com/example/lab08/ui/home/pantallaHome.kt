@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/home/pantallaHome.kt
 package com.example.lab08.ui.home
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,7 +22,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 
-
+// ============ Tabs (rutas tipadas) ============
 @Serializable
 data object DestinoTabCharacters
 
@@ -31,6 +32,7 @@ data object DestinoTabLocations
 @Serializable
 data object DestinoTabProfile
 
+// Representación de cada ítem del BottomBar
 private data class ItemBottom(
     val label: String,
     val icon: ImageVector,
@@ -51,9 +53,12 @@ fun pantallaHome(
 
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.95f)) {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.95f)
+            ) {
                 val backEntry by navBottom.currentBackStackEntryAsState()
                 val current = backEntry?.destination?.route
+
                 items.forEach { item ->
                     val selected = current == item.route::class.qualifiedName
                     NavigationBarItem(
@@ -80,7 +85,6 @@ fun pantallaHome(
     }
 }
 
-
 @Composable
 private fun HomeTabsNavHost(
     navBottom: NavHostController,
@@ -92,24 +96,30 @@ private fun HomeTabsNavHost(
         startDestination = DestinoTabCharacters,
         modifier = Modifier.padding(paddingValues)
     ) {
-        // characters
-        navigation<DestinoTabCharacters>(startDestination = com.example.lab08.ui.characters.GraphCharacters) {
+        // ===== Characters =====
+        navigation<DestinoTabCharacters>(
+            startDestination = com.example.lab08.ui.characters.GraphCharacters
+        ) {
             com.example.lab08.ui.characters.RegistrarRutasCharacters(
                 builder = this,
                 nav = navBottom
             )
         }
 
-        // locations
-        navigation<DestinoTabLocations>(startDestination = com.example.lab08.ui.locations.GraphLocations) {
+        // ===== Locations =====
+        navigation<DestinoTabLocations>(
+            startDestination = com.example.lab08.ui.locations.GraphLocations
+        ) {
             com.example.lab08.ui.locations.RegistrarRutasLocations(
                 builder = this,
                 nav = navBottom
             )
         }
 
-        // profile
-        navigation<DestinoTabProfile>(startDestination = com.example.lab08.ui.profile.DestinoProfile) {
+        // ===== Profile =====
+        navigation<DestinoTabProfile>(
+            startDestination = com.example.lab08.ui.profile.DestinoProfile
+        ) {
             com.example.lab08.ui.profile.RegistrarRutasProfile(
                 builder = this,
                 on_cerrar_sesion = on_cerrar_sesion

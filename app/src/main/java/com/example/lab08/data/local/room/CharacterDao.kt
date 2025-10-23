@@ -12,18 +12,18 @@ import androidx.room.Query
 @Dao
 interface CharacterDao {
 
+    @Query("SELECT COUNT(*) FROM characters")
+    suspend fun contar(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarTodos(lista: List<CharacterEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertar(entidad: CharacterEntity)
 
     @Query("SELECT * FROM characters")
     suspend fun obtenerTodos(): List<CharacterEntity>
 
-    @Query("SELECT * FROM characters WHERE id = :id LIMIT 1")
+    @Query("SELECT * FROM characters WHERE id = :id")
     suspend fun obtenerPorId(id: Int): CharacterEntity?
-
-    @Query("SELECT COUNT(*) FROM characters")
-    suspend fun contar(): Int
-
-    @Query("DELETE FROM characters")
-    suspend fun borrarTodo()
 }

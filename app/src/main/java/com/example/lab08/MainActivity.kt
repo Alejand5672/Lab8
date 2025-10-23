@@ -46,11 +46,12 @@ class MainActivity : ComponentActivity() {
                         homeGraph(
                             onCerrarSesion = {
                                 nav.navigate(com.example.lab08.ui.login.DestinoLogin) {
-                                    popUpTo(0)
+                                    popUpTo(0) // limpiar back stack
                                 }
                             }
                         )
                     }
+
                 }
             }
         }

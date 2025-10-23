@@ -2,6 +2,7 @@
 // Programación de plataformas moviles
 // prof: Juan Carlos Durini
 
+// ui/characters/CharactersViewModel.kt
 package com.example.lab08.ui.characters
 
 import android.app.Application
@@ -30,15 +31,15 @@ class CharactersViewModel(app: Application) : AndroidViewModel(app) {
     private fun cargar() {
         viewModelScope.launch {
             _estado.value = UiState(isLoading = true)
-            delay(4000)
+            delay(4000) // ⏳ Lista: 4s
             val dado = (1..10).random()
             if (dado % 2 == 0) {
+                // Offline-first: si Room está vacío, baja API y persiste
                 repo.sincronizarSiVacio()
                 _estado.value = UiState(data = repo.obtenerTodos())
             } else {
-                _estado.value = UiState(hasError = true, message = "Error al obtener personajes.")
+                _estado.value = UiState(hasError = true, message = "Error al obtener personajes. Intenta de nuevo.")
             }
         }
     }
 }
-

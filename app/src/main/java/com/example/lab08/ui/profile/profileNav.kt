@@ -16,9 +16,6 @@ fun RegistrarRutasProfile(
     on_cerrar_sesion: () -> Unit
 ) {
     builder.composable<DestinoProfile> {
-        pantallaProfile(
-            nombre = null,
-            on_cerrar_sesion = on_cerrar_sesion
-        )
+        pantallaProfile(on_cerrar_sesion = on_cerrar_sesion)
     }
 }

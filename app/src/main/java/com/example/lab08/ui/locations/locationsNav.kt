@@ -25,15 +25,18 @@ fun RegistrarRutasLocations(
     nav: NavHostController
 ) {
     builder.navigation<GraphLocations>(startDestination = DestinoLocationsList) {
-        composable<DestinoLocationsList> {
+
+        composable<DestinoLocationsList> { back ->
             pantallaLocations(
-                on_click_location = { id -> nav.navigate(DestinoLocationDetail(id)) }
+                on_click_location = { id -> nav.navigate(DestinoLocationDetail(id)) },
+                owner = back
             )
         }
+
         composable<DestinoLocationDetail> { back ->
-            val destino = back.toRoute<DestinoLocationDetail>()
+            val args = back.toRoute<DestinoLocationDetail>()
             pantallaLocationsDetails(
-                id_location = destino.id,
+                id_location = args.id,
                 on_back = { nav.popBackStack() },
                 owner = back
             )
